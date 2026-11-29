@@ -1092,5 +1092,47 @@
         </tbody>
       </table>
     </div>
+
+    <p #q39 class="module-question fs-5">
+      39. In how many ways can a parent view pass data to a partial view, and how can a partial view return data to the main view?
+    </p>
+    <div class="mb-3">
+      <p class="fs-5 mb-2">
+        In ASP.NET Core MVC, data flow between a parent view and a partial view is primarily <strong>one-way (parent to partial)</strong> during server-side rendering, while returning data back to the main view requires form submission, shared references, or client-side scripting.
+      </p>
+
+      <p class="fs-5"><strong>1. Passing Data from Parent View to Partial View (4 Ways):</strong></p>
+      <ul>
+        <li class="fs-5">
+          <strong>Strongly-Typed Model (Recommended):</strong> Pass a specific model or sub-model using the <code>&lt;partial&gt;</code> Tag Helper or <code>Html.PartialAsync()</code>.<br />
+          Example: <code>&lt;partial name="_UserCard" model="Model.User" /&gt;</code>
+        </li>
+        <li class="fs-5">
+          <strong>ViewData / ViewBag:</strong> A partial view automatically receives a copy of the parent's <code>ViewData</code>. You can also pass a custom <code>ViewDataDictionary</code> explicitly via <code>view-data="ViewData"</code>.
+        </li>
+        <li class="fs-5">
+          <strong>TempData:</strong> Useful when data needs to persist across a redirect before rendering the parent and partial views.
+        </li>
+        <li class="fs-5">
+          <strong>Route / Query Parameters (via AJAX):</strong> If the partial view is loaded dynamically from a controller action returning <code>PartialView()</code>, data can be passed through route values or query strings.
+        </li>
+      </ul>
+
+      <p class="fs-5"><strong>2. Returning Data from Partial View to Main View (3 Ways):</strong></p>
+      <p class="fs-5">
+        <em>Key interview point:</em> A partial view <strong>cannot directly return a value</strong> to the parent view like a C# method because Razor renders top-down into a single HTML response stream. Instead, data is sent back through:
+      </p>
+      <ul>
+        <li class="fs-5">
+          <strong>Form Submission &amp; Model Binding (HTTP POST):</strong> Inputs inside the partial view (e.g., <code>&lt;input asp-for="Property" /&gt;</code>) submit with the parent's <code>&lt;form&gt;</code> to a Controller action, which processes the data and returns the updated main view.
+        </li>
+        <li class="fs-5">
+          <strong>JavaScript / AJAX / DOM Events (Client-side):</strong> The partial view can invoke a JavaScript callback defined in the parent view, dispatch a custom DOM event, or update hidden input fields in the parent view.
+        </li>
+        <li class="fs-5">
+          <strong>Mutating a Shared Reference Object (Server-side):</strong> While <code>ViewData</code> is copied, if the parent and partial share a reference-type object (like a ViewModel or a service injected via <code>&#64;inject</code>), changes made to its properties in the partial view are visible to the parent view if rendered after it.
+        </li>
+      </ul>
+    </div>
   </div>
 </div>

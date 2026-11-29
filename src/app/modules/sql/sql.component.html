@@ -471,24 +471,35 @@
 
         <p #q17 class="module-question fs-5 mt-3">17. What is Indexing in SQL?</p>
         <div>
-            <p class="fs-5 mb-0">Indexing in SQL is a technique used to speed up data retrieval from a database table, without scanning every row. </p>
-            <p class="fs-5 mb-0">Indexes can drastically reduce read time, especially for SELECT queries with WHERE, JOIN, ORDER BY, or GROUP BY clauses.</p>
-            <p class="fs-5 mb-0">However, indexes also slow down write operations (INSERT, UPDATE, DELETE) and consume additional disk space.</p>
-            <p class="fs-5">When we define a column as Primary Key, the database automatically creates a unique index on it.</p>
+            <p class="fs-5 mb-1">An <strong>Index</strong> is a database structure (typically a B-Tree) that speeds up data retrieval without scanning every row in the table—similar to an index at the back of a book.</p>
+            <ul>
+                <li class="fs-5"><strong>Clustered Index:</strong> Physically sorts and stores the table's actual rows. A table can have only <strong>one</strong> clustered index (created automatically on the Primary Key by default).</li>
+                <li class="fs-5"><strong>Non-Clustered Index:</strong> A separate structure that stores indexed column values along with pointers to the actual data rows. A table can have <strong>multiple</strong> non-clustered indexes.</li>
+            </ul>
+            <p class="fs-5 mb-2"><strong>Trade-off:</strong> Indexes drastically speed up <code>SELECT</code> queries (<code>WHERE</code>, <code>JOIN</code>, <code>ORDER BY</code>), but they slow down write operations (<code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>) and consume extra disk space.</p>
+
+            <p class="fs-5 mb-1"><strong>Follow-up: What is a B-Tree and how does it work?</strong></p>
+            <p class="fs-5 mb-1">A <strong>B-Tree (Balanced Tree)</strong> is a self-balancing tree data structure that keeps data sorted and allows SQL Server to find any record in <strong>O(log n)</strong> time—meaning even with millions of rows, it only takes 3–4 steps to locate a record.</p>
+            <ul>
+                <li class="fs-5"><strong>Structure (Root → Branch → Leaf):</strong> It starts at a single <strong>Root</strong> node, passes through <strong>Intermediate (Branch)</strong> nodes that act like signposts with key ranges, and ends at <strong>Leaf</strong> nodes (which hold the actual table rows in a Clustered Index, or row pointers in a Non-Clustered Index).</li>
+                <li class="fs-5"><strong>How Search Works:</strong> For a query like <code>WHERE Id = 45</code>, SQL Server checks the Root node, sees which range <code>45</code> falls into, jumps straight to that Branch node, and repeats until it hits the exact Leaf node—skipping 99% of the table.</li>
+                <li class="fs-5"><strong>Self-Balancing:</strong> When rows are inserted or deleted, the tree automatically splits or merges nodes so every leaf stays at the same depth, keeping lookup speed consistent.</li>
+            </ul>
         </div>
 
-        <p #q18 class="module-question fs-5">18. How can we create Indexes?</p>
+        <p #q18 class="module-question fs-5 mt-3">18. How can we create Indexes?</p>
         <div>
-            <p class="fs-5">Non-Cluestered Index:</p>
+            <p class="fs-5 mb-1">In SQL, you create an index using the <code>CREATE INDEX</code> statement (which creates a <strong>Non-Clustered Index</strong> by default):</p>
             <div class="w-75">
                 <app-code-block [code]="nonClusteredIndexCode" language="sql">
                 </app-code-block>
             </div>
-            <p class="fs-5 mt-2">Composite Index:</p>
+            <p class="fs-5 mt-2 mb-1">For queries filtering on multiple columns together, create a <strong>Composite Index</strong> (column order matters—put the most selective/frequently filtered column first):</p>
             <div class="w-75">
                 <app-code-block [code]="compositeIndexCode" language="sql">
                 </app-code-block>
             </div>
+            <p class="fs-5 mt-2">Use <code>CREATE UNIQUE INDEX</code> to enforce uniqueness, or <code>CREATE CLUSTERED INDEX</code> if you need to define a custom clustered index.</p>
         </div>
 
         <p #q19 class="module-question fs-5 mt-3">19. What are constraints in SQL?</p>
@@ -586,6 +597,50 @@
             <div class="w-75">
                 <app-code-block [code]="unionVsUnionAllCode" language="sql"></app-code-block>
             </div>
+        </div>
+
+        <p #q28 class="module-question fs-5 mt-3">28. SQL queries are running slow in your project. How would you optimize them? What is your step-by-step approach?</p>
+        <div>
+            <p class="fs-5 mb-1">My approach would be systematic — <strong>first diagnose, then fix.</strong></p>
+
+            <p class="fs-5 mb-0"><u>Step 1: Identify the slow queries first</u></p>
+            <p class="fs-5 mb-0">Use <strong>SQL Server Profiler</strong> or <strong>Execution Plans</strong> (CTRL+M in SSMS) to find which queries are slow.</p>
+            <p class="fs-5 mb-2">Look at the actual execution plan — it shows where the bottleneck is (table scans, missing indexes, etc.)</p>
+
+            <p class="fs-5 mb-0"><u>Step 2: Add or fix Indexes</u></p>
+            <p class="fs-5 mb-0">If the query is doing a <strong>Full Table Scan</strong> → add an index on the columns used in <code>WHERE</code>, <code>JOIN</code>, or <code>ORDER BY</code>.</p>
+            <p class="fs-5 mb-2">Avoid too many indexes though — they slow down <code>INSERT</code> / <code>UPDATE</code> / <code>DELETE</code>.</p>
+
+            <p class="fs-5 mb-0"><u>Step 3: Rewrite the query</u></p>
+            <ul>
+                <li class="fs-5">Avoid <code>SELECT *</code> → select only needed columns.</li>
+                <li class="fs-5">Avoid functions on indexed columns in <code>WHERE</code> (e.g., <code>WHERE YEAR(CreatedDate) = 2024</code> → breaks the index; use a date range instead).</li>
+                <li class="fs-5">Replace <code>IN</code> with <code>EXISTS</code> for large datasets.</li>
+                <li class="fs-5">Break complex queries into smaller ones if needed.</li>
+            </ul>
+
+            <p class="fs-5 mb-0"><u>Step 4: Optimize JOINs</u></p>
+            <p class="fs-5 mb-2">Make sure JOIN columns are indexed. Avoid joining on un-indexed or computed columns.</p>
+
+            <p class="fs-5 mb-0"><u>Step 5: Use Pagination</u></p>
+            <p class="fs-5 mb-2">Never fetch all records at once. Use <code>OFFSET / FETCH NEXT</code> for large data sets.</p>
+
+            <p class="fs-5 mb-0"><u>Step 6: Caching</u></p>
+            <p class="fs-5 mb-2">In .NET, use <strong>IMemoryCache</strong> or <strong>IDistributedCache</strong> (Redis) to cache frequently read, rarely changed data — reduces DB hits entirely.</p>
+
+            <p class="fs-5 mb-0"><u>Step 7: Check for N+1 Problem (EF Core specific)</u></p>
+            <p class="fs-5 mb-0">In Entity Framework, use <code>.Include()</code> for eager loading instead of hitting the DB in a loop.</p>
+            <p class="fs-5 mb-2">Use <code>.AsNoTracking()</code> for read-only queries — it's faster as it skips change tracking overhead.</p>
+
+            <p class="fs-5 mb-0"><u>Step 8: Database-level fixes</u></p>
+            <ul>
+                <li class="fs-5">Update statistics: <code>UPDATE STATISTICS</code></li>
+                <li class="fs-5">Rebuild fragmented indexes: <code>ALTER INDEX ... REBUILD</code></li>
+                <li class="fs-5">Use <strong>Stored Procedures</strong> — they are pre-compiled and faster than raw ad-hoc queries.</li>
+            </ul>
+
+            <p class="fs-5 mb-1"><u>One-liner to close strong:</u></p>
+            <p class="fs-5">"In short — <strong>Identify → Analyze Execution Plan → Index → Rewrite Query → Cache where possible.</strong> And in .NET/EF Core, I'd also look for N+1 issues and use <code>AsNoTracking()</code> for reads."</p>
         </div>
     </div>
 </div>

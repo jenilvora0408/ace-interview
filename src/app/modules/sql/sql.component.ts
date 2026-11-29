@@ -39,6 +39,7 @@ export class SqlComponent implements OnInit {
   @ViewChild('q25') q25!: ElementRef;
   @ViewChild('q26') q26!: ElementRef;
   @ViewChild('q27') q27!: ElementRef;
+  @ViewChild('q28') q28!: ElementRef;
 
   innerJoinSyntax: string = `SELECT column_name(s)
 FROM table1
@@ -217,7 +218,8 @@ SELECT Email FROM ArchivedCustomers;`;
     { id: 'q24', title: '24. How to find departments that have no employees?' },
     { id: 'q25', title: '25. How to get the highest paid employee in each department?' },
     { id: 'q26', title: '26. How to calculate a Running Total (Cumulative Sum) in SQL?' },
-    { id: 'q27', title: '27. What is the difference between UNION and UNION ALL with practical query examples?' }
+    { id: 'q27', title: '27. What is the difference between UNION and UNION ALL with practical query examples?' },
+    { id: 'q28', title: '28. SQL queries are running slow. How would you optimize them?' }
   ];
 
   filteredQuestions: Array<{ id: string; title: string }> = [];
@@ -228,7 +230,7 @@ SELECT Email FROM ArchivedCustomers;`;
 
   ngOnInit(): void {
     this.seo.updatePageSeo({
-      title: 'Top 27+ SQL & Database Interview Questions and Answers | Ace Interview',
+      title: 'Top 28+ SQL & Database Interview Questions and Answers | Ace Interview',
       description: 'Ace SQL and database interviews with expert explanations of Indexes, ACID transactions, Isolation Levels, Joins, Triggers, CTEs, and Stored Procedures.',
       keywords: 'sql interview questions, database interview questions, sql joins, clustered index vs nonclustered index, acid properties, isolation levels dirty read, stored procedure vs function',
       url: '/sql',
@@ -318,7 +320,8 @@ SELECT Email FROM ArchivedCustomers;`;
       q24: this.q24,
       q25: this.q25,
       q26: this.q26,
-      q27: this.q27
+      q27: this.q27,
+      q28: this.q28
     };
 
     const target = questionMap[id];
