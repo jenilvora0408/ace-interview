@@ -51,6 +51,7 @@ export class DotnetCoreComponent implements OnInit {
   @ViewChild('q37') q37!: ElementRef;
   @ViewChild('q38') q38!: ElementRef;
   @ViewChild('q39') q39!: ElementRef;
+  @ViewChild('q40') q40!: ElementRef;
 
   isMobileNavOpen: boolean = false;
   searchQuery: string = '';
@@ -94,7 +95,8 @@ export class DotnetCoreComponent implements OnInit {
     { id: 'q36', title: '36. What is the difference between a Partial View and a View Component?' },
     { id: 'q37', title: '37. What is Model Binding and ModelState.IsValid?' },
     { id: 'q38', title: '38. What is the difference between Conventional Routing and Attribute Routing?' },
-    { id: 'q39', title: '39. In how many ways can a parent view pass data to a partial view, and how can a partial view return data to the main view?' }
+    { id: 'q39', title: '39. In how many ways can a parent view pass data to a partial view, and how can a partial view return data to the main view?' },
+    { id: 'q40', title: '40. How many types of classes are present in C# / .NET?' }
   ];
 
   filteredQuestions: Array<{ id: string; title: string }> = [];
@@ -539,7 +541,8 @@ public class ProductController : Controller
       q36: this.q36,
       q37: this.q37,
       q38: this.q38,
-      q39: this.q39
+      q39: this.q39,
+      q40: this.q40
     };
 
     const target = questionMap[id];

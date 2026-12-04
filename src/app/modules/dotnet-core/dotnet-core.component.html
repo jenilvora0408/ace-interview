@@ -1134,5 +1134,43 @@
         </li>
       </ul>
     </div>
+
+    <p #q40 class="module-question fs-5">
+      40. How many types of classes are present in C# / .NET?
+    </p>
+    <div class="mb-3">
+      <p class="fs-5 mb-2">
+        In C# / .NET, there are <strong>4 main types of classes</strong>:
+      </p>
+      <ul>
+        <li class="fs-5">
+          <strong>Concrete (Normal) Class:</strong> The default class type (<code>class MyClass &#123; &#125;</code>). It can be instantiated using <code>new</code> and inherited by other classes (unless marked <code>sealed</code>).
+        </li>
+        <li class="fs-5">
+          <strong>Abstract Class (<code>abstract</code>):</strong> Cannot be instantiated directly; designed to act as a base class. It can contain both abstract members (without implementation) and concrete members (with implementation).
+        </li>
+        <li class="fs-5">
+          <strong>Sealed Class (<code>sealed</code>):</strong> Cannot be inherited by any other class. Used to restrict extension for security, design, or performance reasons (e.g., <code>System.String</code>).
+        </li>
+        <li class="fs-5">
+          <strong>Static Class (<code>static</code>):</strong> Cannot be instantiated or inherited, and cannot have instance constructors. It can contain only <code>static</code> members (e.g., <code>Math</code>, <code>Console</code>), ideal for utility/helper methods.
+        </li>
+      </ul>
+      <p class="fs-5 mb-2"><strong>Other Important Class Variations:</strong></p>
+      <ul>
+        <li class="fs-5">
+          <strong>Partial Class (<code>partial</code>):</strong> Splits a single class definition across multiple <code>.cs</code> files; the compiler merges them into one class.
+        </li>
+        <li class="fs-5">
+          <strong>Generic Class (<code>class MyList&lt;T&gt;</code>):</strong> Accepts type parameters so the same class works with different data types safely.
+        </li>
+        <li class="fs-5">
+          <strong>Nested Class:</strong> A class declared inside another class, often used to encapsulate helper logic.
+        </li>
+        <li class="fs-5">
+          <strong>Record Class (<code>record</code> / <code>record class</code>):</strong> Introduced in C# 9+, a reference type optimized for immutable data models with built-in value-based equality.
+        </li>
+      </ul>
+    </div>
   </div>
 </div>

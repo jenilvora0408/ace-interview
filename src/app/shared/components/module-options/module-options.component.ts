@@ -51,7 +51,9 @@ export class ModuleOptionsComponent {
       id: 'angular',
       name: 'Angular',
       description: 'Signals, Components, RxJS, Lifecycle Hooks & Dependency Injection',
-      isReady: false,
+      route: '/angular',
+      questionCount: 27,
+      isReady: true,
       category: 'Frontend'
     },
     {

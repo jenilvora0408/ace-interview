@@ -1,0 +1,914 @@
+<!-- Mobile Sticky Question Navigator Bar -->
+<div class="mobile-question-bar d-lg-none">
+  <button
+    type="button"
+    class="btn-mobile-jump"
+    (click)="toggleMobileNav()">
+    <span>📑 <strong>Questions ({{ questions.length }})</strong></span>
+    <span>{{ isMobileNavOpen ? '▲ Close' : '▼ Jump to' }}</span>
+  </button>
+  @if (isMobileNavOpen) {
+    <div class="mobile-nav-drawer">
+      <input
+        type="text"
+        class="form-control form-control-sm mb-2"
+        placeholder="Filter questions..."
+        [value]="searchQuery"
+        (input)="onSearch($event)">
+      <ul class="nav flex-column gap-1">
+        @for (q of filteredQuestions; track q.id) {
+          <li>
+            <a (click)="scrollToQuestion(q.id)">{{ q.title }}</a>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</div>
+
+<div class="row g-0">
+  <!-- Desktop Question Navigation Section -->
+  <div class="question-nav col-lg-4 col-xl-3 p-3 d-none d-lg-block">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+      <span class="fw-bold text-secondary">Questions ({{ questions.length }})</span>
+    </div>
+    <input
+      type="text"
+      class="form-control form-control-sm mb-3"
+      placeholder="Filter questions..."
+      [value]="searchQuery"
+      (input)="onSearch($event)">
+    <ul class="nav flex-column gap-1">
+      @for (q of filteredQuestions; track q.id) {
+        <li>
+          <a (click)="scrollToQuestion(q.id)">{{ q.title }}</a>
+        </li>
+      }
+    </ul>
+  </div>
+
+  <!-- Content Section -->
+  <div #contentContainer class="col-12 col-lg-8 col-xl-9 content-scroll-container">
+    <div class="module-heading fs-4">Angular</div>
+    <div class="module-desc">
+      <p class="fs-5">
+        Angular is a TypeScript-based web application framework for building scalable, maintainable single-page applications using components, templates, dependency injection, routing, and RxJS.
+      </p>
+    </div>
+
+    <!-- Topic 1 Explanation -->
+    <div class="module-heading fs-4 mt-3">Topic 1: Components, Templates &amp; Data Binding</div>
+
+    <p class="fs-5 fw-semibold mt-3 mb-2">1. What is a Component?</p>
+    <div>
+      <p class="fs-5 mb-2">
+        A <strong>Component</strong> controls one piece of the screen (like a navbar, login card, or table). It has 3 parts connected by the <code>&#64;Component</code> decorator:
+      </p>
+      <ul>
+        <li class="fs-5"><strong>TypeScript class</strong> → data &amp; logic</li>
+        <li class="fs-5"><strong>HTML template</strong> → what the user sees</li>
+        <li class="fs-5"><strong>CSS/SCSS</strong> → styling (scoped only to this component by default)</li>
+      </ul>
+      <div class="w-75 mb-3">
+        <app-code-block [code]="componentCode" language="typescript"></app-code-block>
+      </div>
+      <div class="alert alert-info fs-5" role="alert">
+        <strong>2-year update note:</strong> Earlier you had to declare every component inside an <code>NgModule</code>. In modern Angular, <strong>Standalone Components</strong> (<code>standalone: true</code>, which is now the default) import what they need directly in the <code>imports</code> array—making apps simpler and lighter.
+      </div>
+    </div>
+
+    <p class="fs-5 fw-semibold mt-4 mb-2">2. Templates &amp; the 4 Types of Data Binding</p>
+    <div>
+      <p class="fs-5 mb-3">
+        Data binding is how your <strong>TypeScript class</strong> and <strong>HTML template</strong> talk to each other.
+      </p>
+      <div class="table-responsive mb-3">
+        <table class="table table-bordered align-middle fs-5">
+          <thead class="table-light">
+            <tr>
+              <th>Type</th>
+              <th>Syntax</th>
+              <th>Direction</th>
+              <th>When to use</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Interpolation</strong></td>
+              <td><code ngNonBindable>{{ userName }}</code></td>
+              <td>TS → HTML</td>
+              <td>Display text inside HTML tags</td>
+            </tr>
+            <tr>
+              <td><strong>Property Binding</strong></td>
+              <td><code>[disabled]="isSaved"</code></td>
+              <td>TS → HTML</td>
+              <td>Bind non-string values (booleans, objects, arrays) to element properties</td>
+            </tr>
+            <tr>
+              <td><strong>Event Binding</strong></td>
+              <td><code>(click)="saveUser()"</code></td>
+              <td>HTML → TS</td>
+              <td>React to user actions (<code>click</code>, <code>input</code>, <code>change</code>, <code>submit</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>Two-Way Binding</strong></td>
+              <td><code>[(ngModel)]="userName"</code></td>
+              <td>TS ↔ HTML</td>
+              <td>Keep an input field and a TS property in sync automatically</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="w-75 mb-3">
+        <app-code-block [code]="dataBindingCode" language="html"></app-code-block>
+      </div>
+      <div class="alert alert-info fs-5" role="alert">
+        <strong>Memory trick for <code>[(ngModel)]</code>:</strong> "Banana in a box" <code>[( )]</code> = Property binding <code>[ ]</code> + Event binding <code>( )</code> combined. (Requires <code>FormsModule</code>.)
+      </div>
+    </div>
+
+    <p class="fs-5 fw-semibold mt-4 mb-2">3. Directives &amp; Control Flow (Changing the DOM)</p>
+    <div>
+      <p class="fs-5 mb-2">
+        Directives add behavior or change the structure/appearance of HTML elements:
+      </p>
+      <ol>
+        <li class="fs-5 mb-2">
+          <strong>Structural Directives</strong> (add/remove DOM elements):
+          <ul class="mt-1">
+            <li class="fs-5">Classic syntax: <code>*ngIf="isLoggedIn"</code>, <code>*ngFor="let item of items; trackBy: trackById"</code></li>
+            <li class="fs-5">Modern built-in control flow (Angular 17+):</li>
+          </ul>
+          <div class="w-75 my-2">
+            <app-code-block [code]="controlFlowCode" language="html"></app-code-block>
+          </div>
+        </li>
+        <li class="fs-5 mb-2">
+          <strong>Attribute Directives</strong> (change appearance/behavior of an existing element):
+          <ul class="mt-1">
+            <li class="fs-5"><code>[ngClass]="&#123; 'active': isActive &#125;"</code> — toggle CSS classes</li>
+            <li class="fs-5"><code>[ngStyle]="&#123; 'color': hasError ? 'red' : 'green' &#125;"</code> — apply dynamic inline styles</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+
+    <!-- Interview Questions & 15-25 Second Answers -->
+    <div class="module-heading fs-4 mt-4">Interview Questions &amp; 15–25 Second Answers</div>
+
+    <p #q1 class="module-question fs-4">
+      1. What is a Component in Angular, and what are Standalone Components?
+    </p>
+    <div>
+      <p class="fs-5">
+        "A component is the basic UI building block in Angular. It combines an HTML template, component-scoped styles, and a TypeScript class decorated with <code>&#64;Component</code>. Traditionally, components had to be declared in an <code>NgModule</code>, but with <strong>Standalone Components</strong>, a component manages its own dependencies directly via its <code>imports</code> array. This removes boilerplate and makes lazy loading much cleaner."
+      </p>
+    </div>
+
+    <p #q2 class="module-question fs-4" ngNonBindable>
+      2. What is the difference between Interpolation {{ }} and Property Binding [ ]?
+    </p>
+    <div>
+      <p class="fs-5">
+        "Both are one-way bindings from TypeScript to the template. Interpolation <code ngNonBindable>{{ }}</code> converts the value into a string and is mainly used to display text between HTML tags. Property binding <code>[ ]</code> binds directly to a DOM element's property and preserves the actual data type—so for booleans like <code>[disabled]='isSaved'</code> or passing objects to child components, we use property binding."
+      </p>
+    </div>
+
+    <p #q3 class="module-question fs-4">
+      3. How does Two-Way Data Binding work in Angular?
+    </p>
+    <div>
+      <p class="fs-5">
+        "Two-way data binding keeps the TypeScript model and the HTML view synchronized automatically—if the user types in an input, the property updates, and if the code changes the property, the input updates. Angular achieves this with the banana-in-a-box syntax <code>[(ngModel)]</code>, which is syntactic sugar combining property binding <code>[ngModel]</code> and event binding <code>(ngModelChange)</code>."
+      </p>
+    </div>
+
+    <p #q4 class="module-question fs-4">
+      4. What is the difference between Structural and Attribute Directives?
+    </p>
+    <div>
+      <p class="fs-5">
+        "Structural directives change the DOM layout by adding or removing elements—for example <code>*ngIf</code> and <code>*ngFor</code>, or the newer <code>&#64;if</code> and <code>&#64;for</code> blocks. Attribute directives only change the appearance or behavior of an existing element without removing it from the DOM, such as <code>ngClass</code> and <code>ngStyle</code>."
+      </p>
+    </div>
+
+    <p #q5 class="module-question fs-4">
+      5. Why do we use trackBy in *ngFor (or track in &#64;for)?
+    </p>
+    <div>
+      <p class="fs-5">
+        "Without tracking, if an array updates, Angular may destroy and re-create all DOM nodes in the list, which hurts performance and loses input focus or scroll state. Using <code>trackBy</code>—or the mandatory <code>track</code> expression in <code>&#64;for</code>—gives Angular a unique key like <code>item.id</code> so it only updates or moves the specific items that actually changed."
+      </p>
+    </div>
+
+    <p #q6 class="module-question fs-4">
+      6. Lazy Loading vs. Eager Loading (.NET Core Web API + Angular)
+    </p>
+    <div>
+      <p class="fs-5 mb-3">
+        In a full-stack interview, this concept applies to <strong>both</strong> layers—<strong>Angular (UI/bundle loading)</strong> and <strong>EF Core in .NET Core Web API (database loading)</strong>. Knowing both gives you a huge edge.
+      </p>
+
+      <p class="fs-5 fw-semibold mt-3 mb-2">1. Core Definitions</p>
+      <ul>
+        <li class="fs-5"><strong>Eager Loading:</strong> Loading everything <strong>upfront</strong> before it is explicitly used (all routes bundled into initial JS in Angular; related child tables fetched in the initial SQL <code>JOIN</code> in EF Core).</li>
+        <li class="fs-5"><strong>Lazy Loading:</strong> Deferring loading <strong>until the exact moment it is needed</strong> (downloading a feature's JS chunk only when the user navigates to that route; querying related DB records only when a navigation property is accessed).</li>
+      </ul>
+
+      <p class="fs-5 fw-semibold mt-4 mb-2">2. Implementation in Angular (Frontend)</p>
+      <p class="fs-5 mb-2"><strong>Eager Loading in Angular</strong></p>
+      <p class="fs-5 mb-2">
+        You import the component directly in <code>app.routes.ts</code>. It gets compiled into the main initial bundle (<code>main.js</code>).
+      </p>
+      <div class="w-75 mb-3">
+        <app-code-block [code]="angularEagerRouteCode" language="typescript"></app-code-block>
+      </div>
+
+      <p class="fs-5 mb-2"><strong>Lazy Loading in Angular (Enterprise Standard)</strong></p>
+      <p class="fs-5 mb-2">
+        You use <code>loadComponent</code> (for a single standalone component) or <code>loadChildren</code> (for a whole feature's routes). Angular splits them into separate JS chunks that are only fetched over HTTP when the user visits that URL.
+      </p>
+      <div class="w-75 mb-3">
+        <app-code-block [code]="angularLazyRouteCode" language="typescript"></app-code-block>
+      </div>
+      <div class="alert alert-info fs-5" role="alert">
+        <strong>Enterprise Pro-Tip:</strong> For large apps, you can combine lazy loading with <code>withPreloading(PreloadAllModules)</code> in <code>provideRouter(routes, withPreloading(PreloadAllModules))</code>. This keeps initial startup fast, then silently downloads other chunks in the background while the user is idle.
+      </div>
+
+      <p class="fs-5 fw-semibold mt-4 mb-2">3. Implementation in .NET Core Web API / EF Core (Backend)</p>
+      <p class="fs-5 mb-2"><strong>Eager Loading in EF Core (Recommended for Web APIs)</strong></p>
+      <p class="fs-5 mb-2">
+        Use <code>.Include()</code> and <code>.ThenInclude()</code>—or better yet, <strong><code>.Select()</code> DTO projection</strong>—to fetch parent and child data in <strong>one</strong> SQL query.
+      </p>
+      <div class="w-75 mb-3">
+        <app-code-block [code]="efCoreEagerCode" language="csharp"></app-code-block>
+      </div>
+
+      <p class="fs-5 mb-2"><strong>Lazy Loading in EF Core</strong></p>
+      <p class="fs-5 mb-2">
+        Requires installing <code>Microsoft.EntityFrameworkCore.Proxies</code>, enabling <code>.UseLazyLoadingProxies()</code> in <code>Program.cs</code>, and marking navigation properties <code>virtual</code>. EF Core then fires a separate SQL query automatically when <code>order.OrderItems</code> is accessed.
+      </p>
+      <div class="w-75 mb-3">
+        <app-code-block [code]="efCoreLazyCode" language="csharp"></app-code-block>
+      </div>
+      <div class="alert alert-info fs-5" role="alert">
+        <p class="mb-2"><strong>Why enterprise .NET Web APIs avoid EF Lazy Loading:</strong></p>
+        <ol class="mb-0">
+          <li><strong>N+1 Query Problem:</strong> Looping over 100 orders and accessing <code>order.OrderItems</code> triggers <strong>101 separate DB round-trips</strong>.</li>
+          <li><strong>JSON Serialization Traps:</strong> Returning an entity from a Controller causes <code>System.Text.Json</code> to touch every <code>virtual</code> property, triggering hidden DB queries or circular reference exceptions.</li>
+        </ol>
+      </div>
+
+      <p class="fs-5 fw-semibold mt-4 mb-2">4. How to Decide: Lazy vs. Eager?</p>
+      <p class="fs-5 mb-2"><strong>On the Angular Frontend:</strong></p>
+      <div class="table-responsive mb-3">
+        <table class="table table-bordered align-middle fs-5">
+          <thead class="table-light">
+            <tr>
+              <th>Use Eager Loading when…</th>
+              <th>Use Lazy Loading when…</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>The route is needed immediately on startup (e.g., Login, Landing/Home page).</td>
+              <td>It's a feature module/route (e.g., Reports, Settings, Admin Panel).</td>
+            </tr>
+            <tr>
+              <td>The component is tiny and used everywhere.</td>
+              <td>The feature has heavy third-party libraries (charts, PDF viewers, rich text editors).</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td>Users may never visit that route (role-based modules like Admin vs. Staff).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="fs-5 mb-2"><strong>On the .NET Core Web API Backend:</strong></p>
+      <ul>
+        <li class="fs-5"><strong>Default to Eager Loading (<code>.Include()</code> or <code>.Select()</code> DTOs):</strong> Fetch exactly what the API endpoint contract needs in a single optimized query.</li>
+        <li class="fs-5"><strong>Use separate on-demand API endpoints (API-level lazy loading):</strong> Instead of loading 5,000 audit logs inside <code>GET /api/users/1</code>, return the user eagerly and load logs lazily via <code>GET /api/users/1/logs?page=1</code> only when the user clicks the "Logs" tab in Angular.</li>
+      </ul>
+    </div>
+
+    <p #q7 class="module-question fs-4">
+      7. Using Property Binding [ ] to Pass Objects to a Child Component
+    </p>
+    <div>
+      <p class="fs-5 mb-3">
+        In Angular, <strong>Property Binding <code>[propertyName]="value"</code></strong> lets a parent component pass a <strong>typed object</strong> (not just a string) into a child component's <code>&#64;Input()</code> property.
+      </p>
+
+      <p class="fs-5 fw-semibold mt-3 mb-2">Step 1: Define a Shared Model (Interface)</p>
+      <div class="w-75 mb-3">
+        <app-code-block [code]="employeeModelCode" language="typescript"></app-code-block>
+      </div>
+
+      <p class="fs-5 fw-semibold mt-3 mb-2">Step 2: Child Component Receives the Object via <code>&#64;Input()</code></p>
+      <div class="w-75 mb-2">
+        <app-code-block [code]="employeeCardChildCode" language="typescript"></app-code-block>
+      </div>
+      <p class="fs-5 fst-italic mb-3">
+        (Note: In newer Angular 17.1+, you can also use signal-based inputs: <code>employee = input.required&lt;Employee&gt;();</code> and read it in the template as <code ngNonBindable>{{ employee().name }}</code>.)
+      </p>
+
+      <p class="fs-5 fw-semibold mt-3 mb-2">Step 3: Parent Component Passes the Object Using <code>[ ]</code></p>
+      <div class="w-75 mb-3">
+        <app-code-block [code]="employeeListParentCode" language="typescript"></app-code-block>
+      </div>
+
+      <p class="fs-5 fw-semibold mt-3 mb-2">Key Enterprise Rules to Remember</p>
+      <ol>
+        <li class="fs-5 mb-2">
+          <strong>Why <code>[employee]="leadDeveloper"</code> and NOT <code ngNonBindable>employee="{{ leadDeveloper }}"</code>?</strong><br>
+          Interpolation <code ngNonBindable>{{ }}</code> converts the value to a string (<code>"[object Object]"</code>). Property binding <code>[ ]</code> preserves the actual <code>Employee</code> object reference and type.
+        </li>
+        <li class="fs-5 mb-2">
+          <strong>Never mutate an <code>&#64;Input()</code> object inside the child:</strong><br>
+          Because objects are passed by reference, mutating <code>this.employee.name = '...'</code> in the child silently mutates the parent's data and breaks <code>ChangeDetectionStrategy.OnPush</code>. Instead, emit an <code>&#64;Output()</code> event to the parent so the parent updates state immutably (<code>{{ '{' }} ...emp, name: 'New Name' {{ '}' }}</code>).
+        </li>
+      </ol>
+    </div>
+
+    <!-- Topic 2 Explanation -->
+    <div class="module-heading fs-4 mt-5">Topic 2: Component Communication &amp; Lifecycle Hooks</div>
+
+    <p class="fs-5 fw-semibold mt-3 mb-2">Part A: Component Communication (How Components Talk)</p>
+    <div>
+      <p class="fs-5 mb-3">
+        Depending on where two components sit in the component tree, Angular gives you <strong>4 main ways</strong> to share data:
+      </p>
+      <div class="table-responsive mb-3">
+        <table class="table table-bordered align-middle fs-5">
+          <thead class="table-light">
+            <tr>
+              <th>Relationship</th>
+              <th>Mechanism</th>
+              <th>Direction</th>
+              <th>When to use</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Parent → Child</strong></td>
+              <td><code>&#64;Input()</code></td>
+              <td>Downward</td>
+              <td>Pass data/config into a child component</td>
+            </tr>
+            <tr>
+              <td><strong>Child → Parent</strong></td>
+              <td><code>&#64;Output()</code> + <code>EventEmitter</code></td>
+              <td>Upward</td>
+              <td>Notify parent of a button click, form submit, or delete action</td>
+            </tr>
+            <tr>
+              <td><strong>Parent → Child (Direct)</strong></td>
+              <td><code>&#64;ViewChild()</code></td>
+              <td>Downward (Imperative)</td>
+              <td>Call a child component's method or focus a DOM element</td>
+            </tr>
+            <tr>
+              <td><strong>Sibling / Unrelated</strong></td>
+              <td><strong>Shared Service</strong> (<code>BehaviorSubject</code>)</td>
+              <td>Anywhere → Anywhere</td>
+              <td>Share logged-in user info, cart count, or filters across pages</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="fs-5 fw-semibold mt-3 mb-2">1. Parent ↔ Child (<code>&#64;Input</code> &amp; <code>&#64;Output</code>)</p>
+      <div class="w-75 mb-2">
+        <app-code-block [code]="childInputOutputCode" language="typescript"></app-code-block>
+      </div>
+      <div class="w-75 mb-3">
+        <app-code-block [code]="parentInputOutputCode" language="html"></app-code-block>
+      </div>
+
+      <p class="fs-5 fw-semibold mt-3 mb-2">2. Sibling / Unrelated Components (Shared Service)</p>
+      <div class="w-75 mb-2">
+        <app-code-block [code]="sharedServiceStateCode" language="typescript"></app-code-block>
+      </div>
+      <p class="fs-5 mb-3">
+        Any component can inject <code>UserStateService</code>—one calls <code>setUserName('Rahul')</code>, and another (like the Navbar) subscribes to <code>userName$</code> and updates automatically.
+      </p>
+    </div>
+
+    <p class="fs-5 fw-semibold mt-4 mb-2">Part B: Component Lifecycle Hooks</p>
+    <div>
+      <p class="fs-5 mb-2">
+        Every Angular component goes through a lifecycle from creation to destruction. Angular calls specific <strong>lifecycle hook methods</strong> at each stage (in this exact order):
+      </p>
+      <ol>
+        <li class="fs-5 mb-2">
+          <strong><code>constructor()</code></strong> <em>(Not an Angular hook—plain TypeScript)</em>
+          <ul class="mt-1">
+            <li class="fs-5">Runs first when the class is instantiated.</li>
+            <li class="fs-5"><strong>Use only for Dependency Injection.</strong> <code>&#64;Input()</code> values are <strong>not</strong> available here yet.</li>
+          </ul>
+        </li>
+        <li class="fs-5 mb-2">
+          <strong><code>ngOnChanges(changes: SimpleChanges)</code></strong>
+          <ul class="mt-1">
+            <li class="fs-5">Runs <strong>every time</strong> an <code>&#64;Input()</code> property changes (including right before <code>ngOnInit</code>).</li>
+            <li class="fs-5">Gives you <code>previousValue</code> and <code>currentValue</code> via <code>SimpleChanges</code>.</li>
+          </ul>
+        </li>
+        <li class="fs-5 mb-2">
+          <strong><code>ngOnInit()</code></strong>
+          <ul class="mt-1">
+            <li class="fs-5">Runs <strong>once</strong> after Angular sets the initial <code>&#64;Input()</code> properties.</li>
+            <li class="fs-5"><strong>Best place for API calls</strong> and initial component setup.</li>
+          </ul>
+        </li>
+        <li class="fs-5 mb-2">
+          <strong><code>ngAfterViewInit()</code></strong>
+          <ul class="mt-1">
+            <li class="fs-5">Runs <strong>once</strong> after the component's HTML view and child components are fully rendered.</li>
+            <li class="fs-5"><strong>Best place to use <code>&#64;ViewChild()</code></strong> references (they are <code>undefined</code> in <code>ngOnInit</code>).</li>
+          </ul>
+        </li>
+        <li class="fs-5 mb-2">
+          <strong><code>ngOnDestroy()</code></strong>
+          <ul class="mt-1">
+            <li class="fs-5">Runs <strong>once</strong> right before Angular destroys the component (e.g., when navigating away or <code>&#64;if</code> becomes false).</li>
+            <li class="fs-5"><strong>Best place for cleanup:</strong> unsubscribe from Observables, clear <code>setInterval</code> / <code>setTimeout</code> to prevent memory leaks.</li>
+          </ul>
+        </li>
+      </ol>
+      <div class="w-75 mb-3">
+        <app-code-block [code]="lifecycleHooksCode" language="typescript"></app-code-block>
+      </div>
+    </div>
+
+    <!-- Topic 2 Interview Questions & 15-25 Second Answers -->
+    <div class="module-heading fs-4 mt-4">Topic 2: Interview Questions &amp; 15–25 Second Answers</div>
+
+    <p #q8 class="module-question fs-4">
+      8. How do components communicate with each other in Angular?
+    </p>
+    <div>
+      <p class="fs-5">
+        "For parent-to-child communication, we use <code>&#64;Input()</code> with property binding. For child-to-parent, we use <code>&#64;Output()</code> with an <code>EventEmitter</code> to emit events up. If a parent needs direct access to a child's methods or DOM element, we use <code>&#64;ViewChild()</code>. For sibling or unrelated components across the app, we use a shared singleton Service—typically with an RxJS <code>BehaviorSubject</code> or Angular Signals."
+      </p>
+    </div>
+
+    <p #q9 class="module-question fs-4">
+      9. What is the difference between constructor and ngOnInit?
+    </p>
+    <div>
+      <p class="fs-5">
+        "The <code>constructor</code> is a TypeScript class feature, not an Angular lifecycle hook—it runs when the class is created and should only be used for Dependency Injection. At that point, <code>&#64;Input()</code> bindings aren't set yet. <code>ngOnInit</code> is an Angular lifecycle hook that runs once after Angular initializes the inputs and component properties, making it the right place for API calls and initialization logic."
+      </p>
+    </div>
+
+    <p #q10 class="module-question fs-4">
+      10. When does ngOnChanges run, and what does SimpleChanges give you?
+    </p>
+    <div>
+      <p class="fs-5">
+        "<code>ngOnChanges</code> runs whenever an <code>&#64;Input()</code> property receives a new value from the parent, including once right before <code>ngOnInit</code>. It receives a <code>SimpleChanges</code> object keyed by input property name, giving us <code>previousValue</code>, <code>currentValue</code>, and <code>isFirstChange()</code> so we can react specifically when a particular input updates."
+      </p>
+    </div>
+
+    <p #q11 class="module-question fs-4">
+      11. What is the difference between ngOnInit and ngAfterViewInit?
+    </p>
+    <div>
+      <p class="fs-5">
+        "<code>ngOnInit</code> runs when the component's data and <code>&#64;Input()</code> values are ready, so it's ideal for fetching data. However, the HTML template and child components aren't fully rendered yet. <code>ngAfterViewInit</code> runs once the component's view and all child views have been initialized—which is why <code>&#64;ViewChild</code> references are only guaranteed to be available inside <code>ngAfterViewInit</code>."
+      </p>
+    </div>
+
+    <p #q12 class="module-question fs-4">
+      12. Why is ngOnDestroy important in Angular applications?
+    </p>
+    <div>
+      <p class="fs-5">
+        "<code>ngOnDestroy</code> runs right before Angular removes a component from the DOM, such as when navigating to another route. It's critical for preventing memory leaks—we use it to unsubscribe from long-lived RxJS Observables, clear timers like <code>setInterval</code>, and detach manual event listeners."
+      </p>
+    </div>
+
+    <!-- Topic 3 Explanation -->
+    <div class="module-heading fs-4 mt-5">Topic 3: Services &amp; Dependency Injection (DI)</div>
+
+    <p class="fs-5 fw-semibold mt-3 mb-2">1. What is a Service?</p>
+    <div>
+      <p class="fs-5 mb-2">
+        A <strong>Service</strong> is a plain TypeScript class (decorated with <code>&#64;Injectable()</code>) used for <strong>shared logic, API calls, logging, or state</strong>—anything that doesn't belong inside a component's UI code.
+      </p>
+      <ul>
+        <li class="fs-5"><strong>Rule of thumb:</strong> Components handle <em>what the user sees</em>; Services handle <em>data &amp; business logic</em>.</li>
+      </ul>
+      <div class="w-75 mb-3">
+        <app-code-block [code]="serviceExampleCode" language="typescript"></app-code-block>
+      </div>
+    </div>
+
+    <p class="fs-5 fw-semibold mt-4 mb-2">2. What is Dependency Injection (DI)?</p>
+    <div>
+      <p class="fs-5 mb-2">
+        Without DI, a component would have to create its own service: <code>const service = new UserService(...)</code>. That tightly couples classes and makes unit testing hard.
+      </p>
+      <p class="fs-5 mb-2">
+        With <strong>Dependency Injection</strong>, you only <em>ask</em> for what you need, and <strong>Angular's DI Injector</strong> creates and hands you the instance automatically (just like <code>AddScoped</code> / <code>AddSingleton</code> in ASP.NET Core):
+      </p>
+      <div class="w-75 mb-3">
+        <app-code-block [code]="constructorInjectionCode" language="typescript"></app-code-block>
+      </div>
+      <div class="alert alert-info fs-5" role="alert">
+        <p class="mb-2"><strong>2-year update note:</strong> Modern Angular also supports the <strong><code>inject()</code> function</strong>, which works without a constructor and is required in functional route guards and HTTP interceptors:</p>
+        <div class="mb-0">
+          <app-code-block [code]="injectFnCode" language="typescript"></app-code-block>
+        </div>
+      </div>
+    </div>
+
+    <p class="fs-5 fw-semibold mt-4 mb-2">3. Where You Provide a Service (Singleton vs. Component-Scoped)</p>
+    <div>
+      <div class="table-responsive mb-3">
+        <table class="table table-bordered align-middle fs-5">
+          <thead class="table-light">
+            <tr>
+              <th>Where it's provided</th>
+              <th>Lifetime / Scope</th>
+              <th>When to use</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>&#64;Injectable(&#123; providedIn: 'root' &#125;)</code></td>
+              <td><strong>App-wide Singleton</strong> (one shared instance; tree-shakable if unused)</td>
+              <td><strong>95% of services</strong> (API services, AuthService, shared state)</td>
+            </tr>
+            <tr>
+              <td><strong>Component's <code>providers: [MyService]</code></strong></td>
+              <td><strong>New instance per component</strong> (destroyed when component is destroyed)</td>
+              <td>Isolated state (e.g., a multi-step wizard or reusable table filter that shouldn't leak to other tabs)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="fs-5 fw-semibold mt-4 mb-2">4. How Angular's Hierarchical Injector Works</p>
+    <div>
+      <p class="fs-5 mb-2">
+        If a component asks for <code>MyService</code>, Angular searches <strong>upward</strong>:
+      </p>
+      <ol>
+        <li class="fs-5">Checks the <strong>component's own <code>providers</code></strong> array.</li>
+        <li class="fs-5">If not found, checks the <strong>parent component</strong>, then up the component tree.</li>
+        <li class="fs-5">Finally checks the <strong>Root Injector</strong> (<code>providedIn: 'root'</code>).</li>
+        <li class="fs-5">If still not found → throws <code>NullInjectorError: No provider for MyService!</code>.</li>
+      </ol>
+    </div>
+
+    <!-- Topic 3 Interview Questions & 15-25 Second Answers -->
+    <div class="module-heading fs-4 mt-4">Topic 3: Interview Questions &amp; 15–25 Second Answers</div>
+
+    <p #q13 class="module-question fs-4">
+      13. What is a Service in Angular, and why do we use it?
+    </p>
+    <div>
+      <p class="fs-5">
+        "A Service in Angular is a reusable TypeScript class decorated with <code>&#64;Injectable()</code> that holds business logic, API communication, or shared state. We use services to keep components lean and focused purely on the UI, avoid duplicating code across components, and make the logic easy to unit test."
+      </p>
+    </div>
+
+    <p #q14 class="module-question fs-4">
+      14. What is Dependency Injection (DI) in Angular, and how does it work?
+    </p>
+    <div>
+      <p class="fs-5">
+        "Dependency Injection is a design pattern where a class receives its dependencies from an external injector rather than creating them with <code>new</code>. In Angular, we mark a service with <code>&#64;Injectable()</code>, register it with a provider like <code>providedIn: 'root'</code>, and request it in a component via the constructor or <code>inject()</code>. Angular's injector resolves and supplies the instance automatically, which keeps code loosely coupled and easy to mock in tests."
+      </p>
+    </div>
+
+    <p #q15 class="module-question fs-4">
+      15. What does providedIn: 'root' mean? What happens if you provide a service in a component's providers array instead?
+    </p>
+    <div>
+      <p class="fs-5">
+        "<code>providedIn: 'root'</code> registers the service at the root injector, creating a single shared singleton instance across the entire app—and it's tree-shakable, meaning unused services aren't bundled. If we list a service in a component's <code>providers</code> array instead, Angular creates a separate, isolated instance for each instance of that component and destroys it when the component is destroyed."
+      </p>
+    </div>
+
+    <p #q16 class="module-question fs-4">
+      16. What is the difference between constructor injection and the inject() function?
+    </p>
+    <div>
+      <p class="fs-5">
+        "Both pull dependencies from Angular's DI system. Constructor injection is the traditional class-based approach, whereas <code>inject()</code> is a function introduced in modern Angular that can be called in field initializers, functional route guards, and functional HTTP interceptors without needing a class constructor. It also gives cleaner type inference and avoids passing dependencies through <code>super()</code> in inherited classes."
+      </p>
+    </div>
+
+    <p #q17 class="module-question fs-4">
+      17. How does Angular's Hierarchical Injector resolve a dependency?
+    </p>
+    <div>
+      <p class="fs-5">
+        "Angular uses a tree of injectors that mirrors the component tree. When a component requests a service, Angular checks that component's own <code>providers</code> first, then walks up through parent components until it reaches the root injector. It uses the first provider it finds—allowing child components to override a service locally—or throws a <code>NullInjectorError</code> if none exists."
+      </p>
+    </div>
+
+    <!-- Topic 4 Explanation -->
+    <div class="module-heading fs-4 mt-5">Topic 4: Routing &amp; Navigation</div>
+
+    <p class="fs-5 fw-semibold mt-3 mb-2">1. What is Angular Routing?</p>
+    <div>
+      <p class="fs-5 mb-2">
+        Angular builds <strong>Single Page Applications (SPAs)</strong>—when a user clicks a link, Angular swaps components on the screen <strong>without</strong> doing a full browser page reload.
+      </p>
+      <p class="fs-5 mb-2">The 3 core pieces are:</p>
+      <ol>
+        <li class="fs-5"><strong><code>Routes</code> array</strong> (<code>app.routes.ts</code>) — maps URL paths to components.</li>
+        <li class="fs-5"><strong><code>&lt;router-outlet&gt;</code></strong> — placeholder tag in HTML where the active route's component is rendered.</li>
+        <li class="fs-5"><strong><code>routerLink</code> / <code>Router.navigate()</code></strong> — how you move between routes.</li>
+      </ol>
+      <div class="w-75 mb-3">
+        <app-code-block [code]="routingConfigCode" language="typescript"></app-code-block>
+      </div>
+    </div>
+
+    <p class="fs-5 fw-semibold mt-4 mb-2">2. Navigating Between Pages (HTML vs. TypeScript)</p>
+    <div>
+      <div class="table-responsive mb-3">
+        <table class="table table-bordered align-middle fs-5">
+          <thead class="table-light">
+            <tr>
+              <th>Method</th>
+              <th>Where used</th>
+              <th>Example</th>
+              <th>When to use</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>routerLink</code></td>
+              <td>HTML template</td>
+              <td><code>&lt;a routerLink="/dashboard" routerLinkActive="active"&gt;Home&lt;/a&gt;</code></td>
+              <td>Static menu/navbar links</td>
+            </tr>
+            <tr>
+              <td><code>Router.navigate()</code></td>
+              <td>TypeScript class</td>
+              <td><code>this.router.navigate(['/users', userId]);</code></td>
+              <td>Navigating <strong>after logic</strong> (e.g., after login API succeeds or form saves)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="fs-5 fw-semibold mt-4 mb-2">3. Reading Route &amp; Query Parameters (<code>ActivatedRoute</code>)</p>
+    <div>
+      <ul>
+        <li class="fs-5"><strong>Route Parameter</strong> (<code>/users/42</code>): Required part of the URL path.</li>
+        <li class="fs-5"><strong>Query Parameter</strong> (<code>/users?role=admin&amp;page=2</code>): Optional key-value filters after <code>?</code>.</li>
+      </ul>
+      <div class="w-75 mb-3">
+        <app-code-block [code]="activatedRouteCode" language="typescript"></app-code-block>
+      </div>
+    </div>
+
+    <p class="fs-5 fw-semibold mt-4 mb-2">4. Route Guards (Protecting Routes)</p>
+    <div>
+      <p class="fs-5 mb-2">
+        Guards decide whether a user is allowed to enter or leave a route:
+      </p>
+      <ul>
+        <li class="fs-5"><strong><code>CanActivate</code></strong> → Check if user is logged in / has the right role before opening a page.</li>
+        <li class="fs-5"><strong><code>CanDeactivate</code></strong> → Warn the user if they have unsaved form changes before leaving a page.</li>
+      </ul>
+      <div class="alert alert-info fs-5" role="alert">
+        <p class="mb-2"><strong>2-year update note:</strong> Class-based guards (<code>implements CanActivate</code>) are deprecated in favor of lightweight <strong>Functional Guards</strong> (<code>CanActivateFn</code>) using <code>inject()</code>:</p>
+        <div class="mb-0">
+          <app-code-block [code]="functionalGuardCode" language="typescript"></app-code-block>
+        </div>
+      </div>
+    </div>
+
+    <!-- Topic 4 Interview Questions & 15-25 Second Answers -->
+    <div class="module-heading fs-4 mt-4">Topic 4: Interview Questions &amp; 15–25 Second Answers</div>
+
+    <p #q18 class="module-question fs-4">
+      18. How does routing work in Angular, and what is &lt;router-outlet&gt;?
+    </p>
+    <div>
+      <p class="fs-5">
+        "Angular's Router enables Single Page Application navigation by mapping URL paths in a <code>Routes</code> array to specific components without reloading the page. <code>&lt;router-outlet&gt;</code> is a directive placed in the template that acts as a dynamic placeholder—whenever the URL changes, Angular renders the matched route's component right inside that outlet."
+      </p>
+    </div>
+
+    <p #q19 class="module-question fs-4">
+      19. What is the difference between routerLink and Router.navigate()?
+    </p>
+    <div>
+      <p class="fs-5">
+        "<code>routerLink</code> is a declarative directive used directly in HTML templates for standard navigation links, often paired with <code>routerLinkActive</code> to highlight the active tab. <code>Router.navigate()</code> is an imperative method called in TypeScript when we need to navigate programmatically after completing some logic, such as redirecting to the dashboard after a successful login API call."
+      </p>
+    </div>
+
+    <p #q20 class="module-question fs-4">
+      20. How do you read route parameters and query parameters in Angular? When do you use snapshot vs. Observable?
+    </p>
+    <div>
+      <p class="fs-5">
+        "We inject <code>ActivatedRoute</code> and read <code>paramMap</code> for route parameters like <code>/users/42</code> or <code>queryParamMap</code> for optional filters like <code>?role=admin</code>. We use <code>snapshot</code> when the parameter won't change while the component is active. We subscribe to the <code>Observable</code> (<code>paramMap</code>) when the user can navigate from <code>/users/1</code> to <code>/users/2</code> without leaving the component, since Angular reuses the component instance and won't re-run <code>ngOnInit</code>."
+      </p>
+    </div>
+
+    <p #q21 class="module-question fs-4">
+      21. What are Route Guards in Angular, and what are Functional Guards?
+    </p>
+    <div>
+      <p class="fs-5">
+        "Route Guards are functions that run before activating or leaving a route—for example, <code>canActivate</code> checks authentication or roles before loading a page, and <code>canDeactivate</code> warns about unsaved changes. In modern Angular, instead of creating a full class implementing <code>CanActivate</code>, we write lightweight Functional Guards using <code>CanActivateFn</code> and <code>inject()</code>, which is cleaner and easier to test."
+      </p>
+    </div>
+
+    <p #q22 class="module-question fs-4">
+      22. What is the wildcard route **, and why must it be placed last?
+    </p>
+    <div>
+      <p class="fs-5">
+        "The wildcard route <code>{{ '{' }} path: '**' {{ '}' }}</code> matches any URL that doesn't match the defined routes and is used to display a 404 Not Found page or redirect home. Angular's router uses a first-match-wins strategy from top to bottom, so if <code>**</code> were placed earlier in the <code>Routes</code> array, it would intercept every route below it."
+      </p>
+    </div>
+
+    <!-- Topic 5 Explanation -->
+    <div class="module-heading fs-4 mt-5">Topic 5: HTTP Client, RxJS Basics &amp; Forms</div>
+
+    <p class="fs-5 fw-semibold mt-3 mb-2">Part A: <code>HttpClient</code> &amp; HTTP Interceptors</p>
+    <div>
+      <p class="fs-5 mb-2">
+        Angular uses <code>HttpClient</code> to talk to your <strong>.NET Core Web API</strong>. Every <code>HttpClient</code> call (<code>get</code>, <code>post</code>, <code>put</code>, <code>delete</code>) returns an <strong><code>Observable</code></strong>, which means the request doesn't actually fire until you <code>.subscribe()</code> (or use the <code>async</code> pipe).
+      </p>
+      <div class="w-75 mb-3">
+        <app-code-block [code]="httpClientServiceCode" language="typescript"></app-code-block>
+      </div>
+
+      <p class="fs-5 fw-semibold mt-3 mb-2">HTTP Interceptors (Frontend Middleware)</p>
+      <p class="fs-5 mb-2">
+        An <strong>HTTP Interceptor</strong> sits between your Angular app and the .NET API. Every outgoing request and incoming response passes through it—perfect for <strong>attaching JWT tokens</strong> and <strong>global error handling (401/500)</strong>.
+      </p>
+      <div class="w-75 mb-2">
+        <app-code-block [code]="authInterceptorCode" language="typescript"></app-code-block>
+      </div>
+      <p class="fs-5 fst-italic mb-3">
+        (Registered in <code>app.config.ts</code> via <code>provideHttpClient(withInterceptors([authInterceptor]))</code>.)
+      </p>
+    </div>
+
+    <p class="fs-5 fw-semibold mt-4 mb-2">Part B: RxJS Basics</p>
+    <div>
+      <p class="fs-5 mb-2"><strong>1. <code>Observable</code> vs. <code>Promise</code></strong></p>
+      <div class="table-responsive mb-3">
+        <table class="table table-bordered align-middle fs-5">
+          <thead class="table-light">
+            <tr>
+              <th>Feature</th>
+              <th><code>Promise</code></th>
+              <th><code>Observable</code> (RxJS)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Values</strong></td>
+              <td>Emits <strong>1</strong> value only</td>
+              <td>Emits <strong>0, 1, or many</strong> values over time</td>
+            </tr>
+            <tr>
+              <td><strong>Execution</strong></td>
+              <td><strong>Eager</strong> (runs immediately on creation)</td>
+              <td><strong>Lazy</strong> (runs only when <code>.subscribe()</code> is called)</td>
+            </tr>
+            <tr>
+              <td><strong>Cancellable?</strong></td>
+              <td>No</td>
+              <td><strong>Yes</strong> (<code>unsubscribe()</code> cancels in-flight HTTP calls)</td>
+            </tr>
+            <tr>
+              <td><strong>Operators</strong></td>
+              <td><code>.then()</code> / <code>.catch()</code></td>
+              <td>Rich operators (<code>map</code>, <code>filter</code>, <code>switchMap</code>, <code>catchError</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="fs-5 mb-2"><strong>2. <code>Subject</code> vs. <code>BehaviorSubject</code></strong></p>
+      <ul>
+        <li class="fs-5"><strong><code>Subject</code>:</strong> Has <strong>no initial value</strong>. A new subscriber only receives values emitted <em>after</em> it subscribed (like a live radio broadcast).</li>
+        <li class="fs-5"><strong><code>BehaviorSubject</code>:</strong> Requires an <strong>initial value</strong> and always stores the <strong>latest value</strong>. Any new subscriber immediately receives the current value (ideal for logged-in user state or filters).</li>
+      </ul>
+
+      <p class="fs-5 mb-2"><strong>3. Must-Know Operators &amp; Avoiding Memory Leaks</strong></p>
+      <ul>
+        <li class="fs-5"><strong><code>map</code>:</strong> Transform the response data.</li>
+        <li class="fs-5"><strong><code>tap</code>:</strong> Run side effects (e.g., <code>console.log</code>, stop loading spinner) without changing the data.</li>
+        <li class="fs-5"><strong><code>catchError</code>:</strong> Catch API errors gracefully.</li>
+        <li class="fs-5"><strong><code>switchMap</code>:</strong> Cancel the previous Observable when a new one arrives (classic use case: <strong>live search box</strong>).</li>
+      </ul>
+
+      <p class="fs-5 mb-2"><strong>3 ways to prevent memory leaks:</strong></p>
+      <ol>
+        <li class="fs-5"><strong><code>async</code> pipe</strong> in HTML (<code ngNonBindable>{{ users$ | async }}</code>) — automatically subscribes and unsubscribes!</li>
+        <li class="fs-5"><strong><code>takeUntilDestroyed()</code></strong> (modern Angular) — auto-unsubscribes when the component is destroyed.</li>
+        <li class="fs-5"><strong><code>takeUntil(this.destroy$)</code></strong> in <code>ngOnDestroy()</code>.</li>
+      </ol>
+    </div>
+
+    <p class="fs-5 fw-semibold mt-4 mb-2">Part C: Angular Forms (Template-Driven vs. Reactive)</p>
+    <div>
+      <div class="table-responsive mb-3">
+        <table class="table table-bordered align-middle fs-5">
+          <thead class="table-light">
+            <tr>
+              <th>Feature</th>
+              <th>Template-Driven Forms</th>
+              <th>Reactive Forms</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Setup</strong></td>
+              <td><code>FormsModule</code> (<code>[(ngModel)]</code>)</td>
+              <td><code>ReactiveFormsModule</code> (<code>FormGroup</code>, <code>FormControl</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>Logic lives in</strong></td>
+              <td>HTML Template</td>
+              <td>TypeScript Class</td>
+            </tr>
+            <tr>
+              <td><strong>Validation</strong></td>
+              <td>HTML attributes (<code>required</code>, <code>minlength</code>)</td>
+              <td>TypeScript <code>Validators.required</code>, custom validators</td>
+            </tr>
+            <tr>
+              <td><strong>Best for</strong></td>
+              <td>Simple forms (e.g., 1-field search/login)</td>
+              <td><strong>Enterprise apps</strong> (complex, dynamic, unit-testable forms)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="w-75 mb-3">
+        <app-code-block [code]="reactiveFormCode" language="typescript"></app-code-block>
+      </div>
+    </div>
+
+    <!-- Topic 5 Interview Questions & 15-25 Second Answers -->
+    <div class="module-heading fs-4 mt-4">Topic 5: Interview Questions &amp; 15–25 Second Answers</div>
+
+    <p #q23 class="module-question fs-4">
+      23. What is the difference between an Observable and a Promise?
+    </p>
+    <div>
+      <p class="fs-5">
+        "A <code>Promise</code> is eager—it executes immediately and resolves or rejects with a single value, and it cannot be cancelled. An <code>Observable</code> is lazy—it doesn't run until someone subscribes, can emit multiple values over time, supports powerful RxJS operators like <code>map</code> and <code>switchMap</code>, and can be cancelled by unsubscribing."
+      </p>
+    </div>
+
+    <p #q24 class="module-question fs-4">
+      24. What is the difference between a Subject and a BehaviorSubject?
+    </p>
+    <div>
+      <p class="fs-5">
+        "Both are multicasting Observables that can emit values using <code>.next()</code>. A <code>Subject</code> has no initial value, so late subscribers miss previous emissions. A <code>BehaviorSubject</code> requires an initial value, remembers the latest emitted value, and immediately sends that current value to any new subscriber—making it ideal for sharing app state like the current user."
+      </p>
+    </div>
+
+    <p #q25 class="module-question fs-4">
+      25. How do you prevent memory leaks when subscribing to Observables in Angular?
+    </p>
+    <div>
+      <p class="fs-5">
+        "The cleanest way is using the <code>async</code> pipe directly in the template, because Angular automatically subscribes and unsubscribes when the component is destroyed. When we must subscribe in TypeScript, we use <code>takeUntilDestroyed()</code> in modern Angular—or <code>takeUntil(this.destroy$)</code> completed in <code>ngOnDestroy</code>—so subscriptions are cleaned up automatically."
+      </p>
+    </div>
+
+    <p #q26 class="module-question fs-4">
+      26. What are HTTP Interceptors, and how do you use them in a .NET + Angular app?
+    </p>
+    <div>
+      <p class="fs-5">
+        "An HTTP Interceptor is middleware for outgoing HTTP requests and incoming responses. In a .NET Core + Angular app, we use a functional <code>HttpInterceptorFn</code> to automatically clone requests and attach the <code>Authorization: Bearer &lt;token&gt;</code> JWT header, as well as to handle global responses like redirecting to login on <code>401 Unauthorized</code> or showing a toast on <code>500</code> errors."
+      </p>
+    </div>
+
+    <p #q27 class="module-question fs-4">
+      27. What is the difference between Template-Driven Forms and Reactive Forms? Which do you prefer?
+    </p>
+    <div>
+      <p class="fs-5">
+        "Template-driven forms rely on <code>[(ngModel)]</code> and keep most logic and validation inside the HTML template, which works for simple forms. Reactive forms define the <code>FormGroup</code>, <code>FormControl</code>, and <code>Validators</code> explicitly in TypeScript. For enterprise applications, I prefer Reactive Forms because they are synchronous, scalable for dynamic fields, and much easier to unit test."
+      </p>
+    </div>
+  </div>
+</div>

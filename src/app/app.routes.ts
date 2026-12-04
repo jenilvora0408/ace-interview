@@ -4,6 +4,7 @@ import { OopsComponent } from './modules/oops/oops.component';
 import { DotnetCoreComponent } from './modules/dotnet-core/dotnet-core.component';
 import { SqlComponent } from './modules/sql/sql.component';
 import { ArchitectureFundamentalsComponent } from './modules/architecture-fundamentals/architecture-fundamentals.component';
+import { AngularComponent } from './modules/angular/angular.component';
 
 export const routes: Routes = [
     {
@@ -21,6 +22,10 @@ export const routes: Routes = [
     {
         path: 'sql',
         component: SqlComponent
+    },
+    {
+        path: 'angular',
+        component: AngularComponent
     },
     {
         path: 'architecture-fundamentals',
